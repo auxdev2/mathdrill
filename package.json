@@ -1,0 +1,10 @@
+{
+  "name": "mathdrill",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Entraîneur de maths hors ligne pour la 1re Bac (sciences physiques) — un seul fichier HTML.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
