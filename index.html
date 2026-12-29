@@ -612,7 +612,7 @@ if (typeof globalThis !== "undefined") globalThis.MDCore = MDCore;
   var C = globalThis.MDCore;
   var $ = function (id) { return document.getElementById(id); };
   var KEY = "mathdrill-session-v1";
-  var state = { topic: "scalaire", ex: null, index: 0, correct: 0, done: 0, streak: 0, best: 0, checked: false, revealed: false };
+  var state = { topic: "scalaire", ex: null, index: 0, correct: 0, done: 0, streak: 0, best: 0, checked: false, revealed: false, solved: false, attempts: 0 };
 
   function save() {
     try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
@@ -664,6 +664,8 @@ if (typeof globalThis !== "undefined") globalThis.MDCore = MDCore;
     state.index += 1;
     state.checked = false;
     state.revealed = false;
+    state.solved = false;
+    state.attempts = 0;
     save();
     render();
   }
@@ -743,13 +745,16 @@ if (typeof globalThis !== "undefined") globalThis.MDCore = MDCore;
       return;
     }
     var res = C.checkAnswer(ex, given);
-    if (!state.checked) {
-      state.checked = true;
-      state.done += 1;
-      if (res.ok) { state.correct += 1; state.streak += 1; if (state.streak > state.best) state.best = state.streak; }
-      else { state.streak = 0; }
-      save();
+    if (!state.checked) { state.checked = true; state.done += 1; }
+    state.attempts += 1;
+    if (res.ok) {
+      if (!state.solved) { state.solved = true; state.correct += 1; }
+      state.streak = state.attempts === 1 ? state.streak + 1 : 0;
+      if (state.streak > state.best) state.best = state.streak;
+    } else {
+      state.streak = 0;
     }
+    save();
     if (res.ok) {
       mark(true);
       flash("ok", "Bonne réponse !", "صحيح، مزيان 👏");
